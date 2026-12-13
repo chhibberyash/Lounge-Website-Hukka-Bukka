@@ -11,6 +11,10 @@ Use Node.js 24 or newer. Install with `npm ci`. Run `npm run dev` locally or `np
 - The live menu, table list, active visits and recent receipts share the Firestore document `restaurant/live`. Receipts are also archived individually. Menu photos are compressed in the browser and stored separately, up to 900 KB per photo. Monitor the free quota and live document size as volume grows.
 - Set `NEXT_PUBLIC_GUEST_ORIGIN` to the public HTTPS guest URL without a trailing slash before building if different from the billing site. The default QR links use the billing browser’s origin. Localhost links only work on that device.
 
+### Deploying to Vercel
+
+Add these environment variables to the Vercel project (Production): `WAITER_PIN`, `BILLER_PIN`, `SUPPORT_EMAIL`, `FIREBASE_PROJECT_ID` and `FIREBASE_SERVICE_ACCOUNT`. Set `FIREBASE_SERVICE_ACCOUNT` to the complete service account JSON from Firebase Console > Project settings > Service accounts > Generate new private key. Do not use `GOOGLE_APPLICATION_CREDENTIALS` on Vercel and never create a `NEXT_PUBLIC_` variable for the key. Locally, leave `FIREBASE_SERVICE_ACCOUNT` empty to keep using Application Default Credentials or the emulators. All menu, gallery, reservation, order, billing and session data lives in Firestore, so nothing depends on the server's disk.
+
 ### Service flow
 
 1. Open `/billing`. Add dishes, menu photos and INR prices in Menu. Use Settings to publish the restaurant address, Google Maps link, Instagram handle, phone number and public email. Blank fields stay hidden. The Google sign-in support email is separate. To add the sample menu, run `node --use-system-ca --env-file=.env.local scripts/sample-menu.cjs` against an initialized restaurant. The script skips existing dish names.

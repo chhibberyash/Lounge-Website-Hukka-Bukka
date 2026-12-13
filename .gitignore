@@ -39,7 +39,6 @@ next-env.d.ts
 firebase-debug*.log
 firestore-debug*.log
 
-# Environment secrets
-.env
-.env.*
-!.env.example
+# service account keys
+*firebase-adminsdk*.json
+service-account*.json

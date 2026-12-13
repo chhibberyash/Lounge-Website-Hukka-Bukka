@@ -1,6 +1,6 @@
 import { updateSupport } from "@/server/support";
 import { createHash, randomUUID, randomBytes } from "node:crypto";
-import { getApps, initializeApp } from "firebase-admin/app";
+import { adminApp } from "@/server/firebaseAdmin";
 import { initializeFirestore, Transaction } from "firebase-admin/firestore";
 import type { NextApiRequest, NextApiResponse } from "next";
 import { parseContact } from "@/server/contact";
@@ -46,13 +46,22 @@ type State = BookingState & {
   recent: RecordVisit[];
   sessions: { key: string; role: Role; until: number }[];
 };
-const app =
-  getApps()[0] || initializeApp({ projectId: process.env.FIREBASE_PROJECT_ID });
+const app = adminApp();
 const db = initializeFirestore(app, {
   preferRest: !process.env.FIRESTORE_EMULATOR_HOST,
 });
 const live = db.doc("restaurant/live");
 const photos = live.collection("photos");
+// On Vercel every request reaches the function through the platform proxy, so the
+// socket address is shared. Vercel sets x-forwarded-for itself, so it can be trusted there.
+function clientAddress(req: NextApiRequest) {
+  const forwarded = process.env.VERCEL
+    ? String(req.headers["x-forwarded-for"] || "")
+        .split(",")[0]
+        .trim()
+    : "";
+  return forwarded || req.socket.remoteAddress || "";
+}
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 function clean({ owner, expires, ...v }: RecordVisit & { pass?: unknown }) {
   const { pass, ...safe } = v;
@@ -147,7 +156,7 @@ export default async function handler(
     if (action === "login" || action === "support") {
       const ref = live
         .collection("attempts")
-        .doc(hash(req.socket.remoteAddress || ""));
+        .doc(hash(clientAddress(req)));
       const accepted = await db.runTransaction(async (tx) => {
         const attempts = ((await tx.get(ref)).get("times") || []) as number[];
         const times = attempts.filter((t) => t > now - 60000);
