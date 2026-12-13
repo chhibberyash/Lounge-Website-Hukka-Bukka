@@ -1,3 +1,4 @@
+import { compressBlob, toDataUrl, type PhotoKind } from "@/imageTools";
 import { useState } from "react";
 import {
   Download,
@@ -257,27 +258,11 @@ export function Codes({ data, send }: { data: Snapshot; send: Send }) {
   );
 }
 
-export async function compress(file: File, max: number) {
+export async function compress(file: File, kind: PhotoKind) {
   if (
     !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
     file.size > 15000000
   )
     throw Error();
-  const image = await createImageBitmap(file);
-  try {
-    const scale = Math.min(1, max / Math.max(image.width, image.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(image.width * scale));
-    canvas.height = Math.max(1, Math.round(image.height * scale));
-    canvas
-      .getContext("2d")!
-      .drawImage(image, 0, 0, canvas.width, canvas.height);
-    for (const q of [0.88, 0.76, 0.64, 0.5, 0.35]) {
-      const data = canvas.toDataURL("image/jpeg", q);
-      if (data.length < 1199000) return data;
-    }
-    throw Error();
-  } finally {
-    image.close();
-  }
+  return toDataUrl(await compressBlob(file, kind));
 }

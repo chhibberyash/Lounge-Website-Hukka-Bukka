@@ -8,7 +8,8 @@ import {
   X,
   Trash2,
 } from "lucide-react";
-import { label, type Picture } from "@/lounge";
+import { label, thumb, type Picture } from "@/lounge";
+import { SmartImage, preload } from "./SmartImage";
 import type { Send } from "./Lounge";
 import { compress } from "./Management";
 
@@ -59,7 +60,7 @@ export function Gallery({ photos, send }: { photos: Picture[]; send?: Send }) {
                 if (!file) return;
                 busy(true);
                 try {
-                  setPhoto(await compress(file, 1600));
+                  setPhoto(await compress(file, "gallery"));
                 } catch {
                   warn("Choose a JPG, PNG or WebP up to 15 MB.");
                 } finally {
@@ -109,7 +110,7 @@ export function Gallery({ photos, send }: { photos: Picture[]; send?: Send }) {
                 dialog.current?.showModal();
               }}
             >
-              <img loading="lazy" src={p.photo} alt="" />
+              <SmartImage src={p.photo} />
               <span>
                 {p.caption}
                 <Expand size={17} />
@@ -176,6 +177,13 @@ export function GuestGallery({ photos }: { photos: Picture[] }) {
   const go = (direction: number) =>
     set((current + direction + count) % count);
   useEffect(() => {
+    // fetch the neighbours once, so swiping is instant and nothing loads twice
+    [1, -1].forEach((d) => {
+      const next = photos[(current + d + count) % count];
+      if (next) preload(next.photo);
+    });
+  }, [current, count, photos]);
+  useEffect(() => {
     strip.current?.children[current]?.scrollIntoView({
       block: "nearest",
       inline: "center",
@@ -208,7 +216,12 @@ export function GuestGallery({ photos }: { photos: Picture[] }) {
           if (Math.abs(delta) > 55) go(Math.sign(delta));
         }}
       >
-        <img key={photo.id} src={photo.photo} alt={photo.caption} />
+        <SmartImage
+          key={photo.id}
+          priority
+          src={photo.photo}
+          alt={photo.caption}
+        />
         <div className="gCaption">
           <div className="kicker">
             {label(current + 1)} / {label(count)}
@@ -243,7 +256,7 @@ export function GuestGallery({ photos }: { photos: Picture[] }) {
               aria-current={i === current}
               onClick={() => set(i)}
             >
-              <img loading="lazy" src={p.photo} alt="" />
+              <SmartImage src={thumb(p.photo, 160)} />
             </button>
           ))}
         </div>

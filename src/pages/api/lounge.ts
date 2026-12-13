@@ -1,4 +1,5 @@
 import { updateSupport } from "@/server/support";
+import { thumbnail, thumbWidths } from "@/server/images";
 import { createHash, randomUUID, randomBytes } from "node:crypto";
 import { adminApp } from "@/server/firebaseAdmin";
 import { initializeFirestore, Transaction } from "firebase-admin/firestore";
@@ -99,16 +100,28 @@ function readState() {
 }
 function upload(value: string, tx: Transaction) {
   const match = String(value).match(
-    /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/,
+    /^data:image\/(jpeg|webp);base64,([A-Za-z0-9+/=]+)$/,
   );
   check(match, "Choose a valid photo.");
-  const bytes = Buffer.from(match[1], "base64");
+  const bytes = Buffer.from(match[2], "base64");
+  const valid =
+    match[1] === "jpeg"
+      ? bytes[0] === 255 && bytes[1] === 216
+      : bytes.toString("latin1", 0, 4) === "RIFF" &&
+        bytes.toString("latin1", 8, 12) === "WEBP";
   check(
-    bytes.length <= 900000 && bytes[0] === 255 && bytes[1] === 216,
+    bytes.length <= 900000 && valid,
     "Image too large. Choose a smaller photo.",
   );
   const ref = photos.doc();
-  tx.create(ref, { bytes });
+  tx.create(ref, {
+    bytes,
+    type: "image/" + match[1],
+    size: bytes.length,
+    created: Date.now(),
+  });
+  // Every upload gets a new ID, so the URL is a version: replacing a photo never
+  // reuses a URL, and cached copies of the old one are simply no longer referenced.
   return "/api/lounge?photo=" + ref.id;
 }
 function removePhoto(url: string, tx: Transaction) {
@@ -122,14 +135,41 @@ export default async function handler(
   res.setHeader("Cache-Control", "private,no-store");
   try {
     if (req.method === "GET" && typeof req.query.photo === "string") {
-      if (!/^[a-zA-Z0-9]{20}$/.test(req.query.photo))
+      const id = req.query.photo;
+      const width = Number(req.query.w) || 0;
+      if (!/^[a-zA-Z0-9]{20}$/.test(id) || (width && !thumbWidths.includes(width)))
         return res.status(404).end();
-      const image = await photos.doc(req.query.photo).get();
-      if (!image.exists) return res.status(404).end();
-      res.setHeader("Content-Type", "image/jpeg");
+      // A photo's bytes never change for a given ID, so the ID is the ETag.
+      const etag = '"' + id + (width ? "-" + width : "") + '"';
+      const forever = "public, max-age=31536000, immutable";
+      if (req.headers["if-none-match"] === etag) {
+        res.setHeader("Cache-Control", forever);
+        res.setHeader("ETag", etag);
+        return res.status(304).end();
+      }
+      const image = await photos.doc(id).get();
+      if (!image.exists) {
+        res.setHeader("Cache-Control", "public, max-age=30");
+        return res.status(404).end();
+      }
+      let body: Buffer = image.get("bytes");
+      let type: string = image.get("type") || "image/jpeg";
+      let cache = forever;
+      if (width) {
+        const small = await thumbnail(body, width);
+        if (small) {
+          body = small;
+          type = "image/webp";
+        } else cache = "public, max-age=3600"; // fall back to the original, briefly
+      }
+      res.setHeader("Content-Type", type);
       res.setHeader("X-Content-Type-Options", "nosniff");
-      res.setHeader("Cache-Control", "public,max-age=86400");
-      return res.send(image.get("bytes"));
+      res.setHeader("Cache-Control", cache);
+      // Vercel's CDN keeps it for a year too, keyed by the full URL (ID and width).
+      if (cache === forever)
+        res.setHeader("Vercel-CDN-Cache-Control", "max-age=31536000");
+      res.setHeader("ETag", etag);
+      return res.send(body);
     }
     if (
       req.method !== "POST" ||
@@ -332,6 +372,24 @@ export default async function handler(
             const index = state.gallery.findIndex((p) => p.id === b.id);
             check(index >= 0, "Photo already removed.");
             removePhoto(state.gallery.splice(index, 1)[0].photo, tx);
+          } else if (action === "replacePhoto") {
+            check(role === "Biller");
+            const list: { id: string; photo: string }[] | undefined =
+              b.target === "gallery"
+                ? state.gallery
+                : b.target === "dish"
+                  ? menu
+                  : undefined;
+            const item = list?.find((x) => x.id === b.id);
+            check(item, "That photo no longer exists.");
+            check(
+              item.photo === b.previous,
+              "This photo changed on another device. Reload and try again.",
+            );
+            // New ID for the new file; the old document is deleted in the same commit.
+            const old = item.photo;
+            item.photo = upload(b.photo, tx);
+            removePhoto(old, tx);
           } else if (action === "dish") {
             check(role === "Biller");
             const d = b.dish;

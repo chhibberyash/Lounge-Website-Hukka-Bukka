@@ -29,6 +29,7 @@ import {
 import { Booking, Bookings, Support } from "./Booking";
 import { Catalog, Editor } from "./MenuTools";
 import { Gallery, GuestGallery } from "./Gallery";
+import { ImageOptimizer } from "./ImageOptimizer";
 import "./lounge.css";
 
 export type Send = (
@@ -43,6 +44,7 @@ const initial: Snapshot = {
   visits: [],
   history: [],
 };
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 export default function Lounge({
   page,
   entry,
@@ -196,7 +198,13 @@ export default function Lounge({
           )
             receipt(latest);
         }
-        setData(d);
+        // Keep menu and gallery objects identical between polls when nothing changed,
+        // so photos are never re-rendered or refetched by background refreshes.
+        setData((prev) => ({
+          ...d,
+          menu: same(prev.menu, d.menu) ? prev.menu : d.menu,
+          gallery: same(prev.gallery, d.gallery) ? prev.gallery : d.gallery,
+        }));
         return d;
       } catch {
         if (version === seq.current) setOffline(true);
@@ -684,6 +692,7 @@ export default function Lounge({
                     <div className="settingsGrid">
                       <ContactEditor details={data.contact} send={send} />
                       <Support data={data} send={send} />
+                      <ImageOptimizer data={data} send={send} />
                     </div>
                   ) : tab === "Gallery" ? (
                     <Gallery photos={data.gallery} send={send} />

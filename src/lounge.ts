@@ -79,3 +79,6 @@ export const money = (n: number) =>
     n / 100,
   );
 export const label = (n: number) => String(n).padStart(2, "0");
+// Small cached variant of a stored photo (widths the server allows: 160, 320).
+export const thumb = (url: string, width: number) =>
+  url.startsWith("/api/lounge?photo=") ? url + "&w=" + width : url;

@@ -1511,3 +1511,20 @@ html:has(.hb dialog[open]) {
     height: 44px;
   }
 }
+
+/* Photo skeletons: shown until the image has loaded */
+.hb img[data-ready="false"] {
+  background: linear-gradient(100deg, #1b1915 30%, #2b261f 50%, #1b1915 70%) 0 0 / 200% 100%;
+  animation: shimmer 1.3s linear infinite;
+  color: transparent;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hb img[data-ready="false"] {
+    animation: none;
+  }
+}

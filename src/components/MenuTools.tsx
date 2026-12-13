@@ -5,10 +5,11 @@ import Link from "next/link";
 import { categories, Dish, label, money, Snapshot, Visit } from "@/lounge";
 import { compress } from "./Management";
 import type { Send } from "./Lounge";
+import { SmartImage } from "./SmartImage";
 
-function Photo({ dish }: { dish: Dish }) {
+function Photo({ dish, priority }: { dish: Dish; priority?: boolean }) {
   return dish.photo ? (
-    <img className="food" alt="" src={dish.photo} />
+    <SmartImage className="food" src={dish.photo} priority={priority} />
   ) : (
     <Utensils className="food" />
   );
@@ -129,9 +130,9 @@ export function Catalog({
         </button>
       )}
       <div className="dishes" key={category}>
-        {shown.map((d) => (
+        {shown.map((d, i) => (
           <div key={d.id} className="dish panel">
-            <Photo dish={d} />
+            <Photo dish={d} priority={i < 4} />
             <div className="info">
               <div className="spread">
                 <b>{d.name}</b>
@@ -322,7 +323,7 @@ export function Editor({ menu, send }: { menu: Dish[]; send: Send }) {
             message("");
             busy(true);
             try {
-              const photo = await compress(file, 900);
+              const photo = await compress(file, "menu");
               set((prev) => prev && { ...prev, photo });
             } catch {
               message("Choose a valid JPEG, PNG or WebP up to 15 MB.");
