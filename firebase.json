@@ -1,0 +1,8 @@
+{
+  "firestore": { "rules": "firestore.rules", "location": "asia-south1" },
+  "emulators": {
+    "auth": { "port": 9099 },
+    "firestore": { "port": 8091 },
+    "ui": { "enabled": false }
+  }
+}

@@ -1,12 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  images: {
-    domains: [
-      "images.unsplash.com",
-      "plus.unsplash.com",
-      "avatars.githubusercontent.com",
-    ],
+  webpack(config, { isServer }) {
+    if (isServer) config.externals.push(/^firebase-admin\//);
+    return config;
   },
 };
 
-module.exports = nextConfig;
+module.exports = (phase) => ({
+  ...nextConfig,
+  distDir: phase === "phase-development-server" ? ".next-dev" : ".next",
+});

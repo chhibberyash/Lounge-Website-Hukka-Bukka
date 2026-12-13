@@ -10,6 +10,7 @@
 
 # next.js
 /.next/
+/.next-dev/
 /out/
 
 # production
@@ -33,3 +34,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+/.lounge/
+
+firebase-debug*.log
+firestore-debug*.log
+
+# Environment secrets
+.env
+.env.*
+!.env.example

@@ -1,18 +1,4 @@
-"use client";
-
-import BookATableSection from "@/sections/book-a-table";
-import Head from "next/head";
-
-export default function BookATable() {
-  return (
-    <>
-      <Head>
-        <title>Restaurant Hukka Bukka</title>
-      </Head>
-
-      <main className="min-h-screen relative overflow-hidden">
-        <BookATableSection />
-      </main>
-    </>
-  );
+import Lounge from "@/components/Lounge";
+export default function Page() {
+  return <Lounge page="Home" entry="Book" />;
 }

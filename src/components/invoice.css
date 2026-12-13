@@ -1,0 +1,309 @@
+.hb .billShell {
+  width: min(100%, 640px);
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.hb details .billShell {
+  margin-top: 22px;
+}
+.hb .invoice {
+  --ink: #30251a;
+  --accent: #865720;
+  --rule: #aa834987;
+  background:
+    radial-gradient(ellipse at 30% 0%, #fffdf7, transparent 64%), #fbf5e7;
+  color: var(--ink);
+  padding: clamp(24px, 4vw, 46px);
+  border: 1px solid #ead1a2;
+  outline: 1px solid #b3894d88;
+  outline-offset: -10px;
+  border-radius: 8px;
+  box-shadow: 0 20px 45px #0003;
+  font-size: 15px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  animation: rise 0.45s ease both;
+}
+.invoiceBrand,
+.invoiceHeading,
+.invoiceDetails,
+.billTotal,
+.billBadge,
+.billDiamond {
+  display: flex;
+  align-items: center;
+}
+.invoiceBrand {
+  justify-content: center;
+  gap: 13px;
+  text-align: center;
+  margin-bottom: 18px;
+}
+.invoiceBrand svg {
+  color: var(--accent);
+  width: 54px;
+  flex-shrink: 0;
+}
+.invoiceName,
+.billThanks {
+  font: 600 41px/1 var(--serif);
+  letter-spacing: -0.04em;
+}
+.hb .invoiceName em {
+  color: var(--accent);
+}
+.invoiceLabel {
+  color: var(--accent);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.invoiceBrand .invoiceLabel {
+  margin-top: 5px;
+  font-size: 9px;
+}
+.billAddress,
+.billRecorded,
+.invoice footer {
+  text-align: center;
+  color: #725f47;
+  font-size: 13px;
+}
+.billAddress {
+  margin: -3px 0 16px;
+}
+.invoiceHeading,
+.invoiceDetails,
+.billTotal {
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.invoiceHeading {
+  border-top: 3px double var(--rule);
+  padding: 19px 0 9px;
+}
+.invoiceHeading strong {
+  display: block;
+  font-size: 19px;
+  letter-spacing: 0.025em;
+}
+.billBadge {
+  gap: 6px;
+  line-height: 1.2;
+  font-weight: 600;
+  font-size: 12px;
+  border: 1px solid currentColor;
+  color: #865612;
+  border-radius: 50px;
+  padding: 6px 12px;
+}
+.billBadge.settled {
+  color: #276049;
+  background: #eaf2e3;
+}
+.invoiceDetails {
+  font-size: 13px;
+  margin-bottom: 20px;
+  color: #725f47;
+}
+.invoiceDetails span {
+  font-weight: 600;
+  color: var(--ink);
+}
+.invoice table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.invoice th,
+.invoice td {
+  text-align: right;
+  padding: 12px 0 12px 10px;
+  white-space: nowrap;
+}
+.invoice th {
+  color: var(--accent);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding-block: 9px;
+  border-block: 1px solid var(--rule);
+}
+.invoice th:first-child,
+.invoice td:first-child {
+  text-align: left;
+  padding-left: 0;
+  white-space: normal;
+}
+.invoice td:first-child,
+.invoice td:last-child {
+  font-weight: 600;
+}
+.invoice td:nth-child(2),
+.invoice th:nth-child(2) {
+  text-align: center;
+}
+.invoice tr + tr td {
+  border-top: 1px solid #b99f6e44;
+}
+.billTotal {
+  border-top: 1px dashed var(--rule);
+  padding: 17px 0;
+  margin-top: 4px;
+}
+.billTotal strong {
+  font-size: 18px;
+  font-weight: 600;
+}
+.billTotal > strong {
+  font-size: 30px;
+  letter-spacing: -0.04em;
+}
+.hb .billTotal small {
+  display: block;
+  color: #725f47;
+  font-size: 12px;
+}
+.billRecorded {
+  margin-bottom: 12px;
+}
+.billDiamond {
+  gap: 14px;
+  color: var(--accent);
+  font-size: 11px;
+  margin: 6px 0 12px;
+}
+.billDiamond:before,
+.billDiamond:after {
+  content: "";
+  height: 1px;
+  background: var(--rule);
+  flex: 1;
+}
+.billThanks {
+  font-size: 27px;
+  font-style: italic;
+  letter-spacing: -0.025em;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+@media (max-width: 600px) {
+  .hb .invoice {
+    padding: 26px 17px;
+    font-size: 12px;
+    outline-offset: -6px;
+  }
+  .invoiceBrand svg {
+    width: 38px;
+  }
+  .invoiceName {
+    font-size: 32px;
+  }
+  .invoiceBrand .invoiceLabel {
+    font-size: 7px;
+  }
+  .invoice th,
+  .invoice td {
+    padding-left: 6px;
+  }
+  .invoice th {
+    font-size: 9px;
+    letter-spacing: 0.04em;
+  }
+  .invoiceDetails,
+  .billRecorded,
+  .invoice footer {
+    font-size: 11px;
+  }
+  .billBadge {
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+  .invoiceHeading strong {
+    font-size: 16px;
+  }
+  .billTotal > strong {
+    font-size: 24px;
+  }
+  .billThanks {
+    font-size: 23px;
+  }
+  .hb details:has(.billShell) {
+    padding: 10px;
+  }
+}
+@media print {
+  body:has(.invoice.printing) {
+    background: white;
+    color-scheme: light;
+  }
+  body:has(.invoice.printing)
+    *:not(:has(.invoice.printing), .invoice.printing, .invoice.printing *) {
+    display: none !important;
+  }
+  body:has(.invoice.printing) *:has(.invoice.printing) {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    border: none !important;
+    background: white !important;
+    animation: none !important;
+  }
+  .hb .invoice.printing {
+    position: static !important;
+    display: block;
+    margin: auto;
+    max-width: 160mm;
+    width: 100%;
+    background: white;
+    box-shadow: none;
+    animation: none;
+    outline: none;
+    border: none;
+    padding: 4mm 2mm;
+    font-size: 11pt;
+  }
+  .hb .invoice.printing * {
+    color: #111;
+    background: transparent;
+    visibility: visible;
+    animation: none;
+  }
+  .invoice tr,
+  .billEnd,
+  .invoiceBrand,
+  .invoiceHeading {
+    break-inside: avoid;
+  }
+  .invoice thead {
+    display: table-header-group;
+  }
+}
+@media print and (max-width: 100mm) {
+  .hb .invoice.printing {
+    font-size: 8pt;
+    padding: 0;
+  }
+  .invoiceName {
+    font-size: 20pt;
+  }
+  .invoiceBrand svg {
+    width: 26px;
+  }
+  .invoice th,
+  .invoice td {
+    padding: 6px 0 6px 3px;
+  }
+  .billTotal > strong {
+    font-size: 15pt;
+  }
+  .billThanks {
+    font-size: 14pt;
+  }
+}
