@@ -20,4 +20,4 @@ Use Node.js 24 or newer. Install with `npm ci`. Run `npm run dev` locally or `np
 5. Mark orders served in the waiter screen and send the bill to billing. Either role can print the bill and confirm payment after money has been received separately. This records payment and frees the table. History shows the last 50 payments. No payment gateway, taxes or service fees are configured. Sign out after service. Sessions expire after 12 hours.
 
 
-Based on [Shariar Sheikh’s restaurant website](https://github.com/ShariarSheikh/resturant-website).
+
